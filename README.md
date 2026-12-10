@@ -4,7 +4,7 @@ Organizador pessoal para **Windows, Linux e macOS**, escrito em **C#** com **Ava
 
 > Projeto feito com o **Claude** (IA da Anthropic) a pedido de Ricardo Emanuel. Serve para uso próprio e para quem quiser estudar o código.
 
-**Versão atual:** 0.1 (Beta) (C#), na pasta [`versoes/v0.1-beta`](versoes/v0.1-beta).
+**Versão atual:** 0.1 (Beta) (C#), na pasta [`versoes/CSharp/V0.0/v0.1-beta`](versoes/CSharp/V0.0/v0.1-beta).
 
 ## O que o app faz
 
@@ -22,7 +22,7 @@ Organizador pessoal para **Windows, Linux e macOS**, escrito em **C#** com **Ava
 Você precisa do **SDK do .NET 11**. Para conferir se ele está instalado, rode `dotnet --list-sdks`.
 
 ```bash
-cd versoes/v0.1-beta
+cd versoes/CSharp/V0.0/v0.1-beta
 dotnet run
 ```
 
@@ -48,16 +48,23 @@ Todos podem ser trocados ou desligados em **Configurações › Atalhos**.
 ## Organização do repositório
 
 ```
-versoes/           uma pasta por versão, cada uma com o código completo
-  v0.1-beta/       versão atual
-    Program.cs     início do app
-    UI/            telas (janela principal, cartões, estilos)
-    Data/          modelos e gravação dos dados
-    Images/        importação, compressão e cache de imagens
-    Services/      clima, sons, fontes importadas, senhas
+versoes/
+  CSharp/              versões em C# (Avalonia)
+    V0.0/
+      README.md        lista das versões e o que mudou
+      app/
+      v0.1-beta/       versão atual, com o código completo
+        Program.cs     início do app
+        UI/            telas (janela principal, cartões, estilos)
+        Data/          modelos e gravação dos dados
+        Images/        importação, compressão e cache de imagens
+        Services/      clima, sons, fontes importadas, senhas
+  Rust/                versões em Rust (planejadas)
+    V0.0/
+      app/
 ```
 
-A lista de versões e o que mudou em cada uma estão em [`versoes/README.md`](versoes/README.md).
+A lista de versões em C# e o que mudou em cada uma estão em [`versoes/CSharp/V0.0/README.md`](versoes/CSharp/V0.0/README.md).
 
 ## Licença
 
