@@ -1,0 +1,377 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="NanoLeaf.App"
+             RequestedThemeVariant="Dark">
+
+  <!-- Cores do contorno (Configurações > Aparência > Contorno). O app troca estes valores ao entrar num perfil
+       e quando a cor muda; os estilos abaixo usam DynamicResource para acompanhar na hora. -->
+  <Application.Resources>
+    <SolidColorBrush x:Key="NanoOutline" Color="#4A3D31" />        <!-- contorno sempre visível (+ Aba, + Cartão) -->
+    <SolidColorBrush x:Key="NanoOutlineCard" Color="#7A6450" />    <!-- cartão sob o mouse -->
+    <SolidColorBrush x:Key="NanoOutlineAccent" Color="#E8B993" />  <!-- realce (botões sob o mouse, foto do perfil) -->
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <!-- Texto -->
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#9AA29E" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- Botão retangular arredondado (ex.: Diário de hoje, engrenagem) -->
+    <Style Selector="Button.pill">
+      <Setter Property="Background" Value="#161B19" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderBrush" Value="#2A302D" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1F2522" />
+      <Setter Property="BorderBrush" Value="#3A423E" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="10" />
+    </Style>
+
+    <!-- Botão pílula (totalmente arredondado) usado em "+ Aba" e "+ Cartão" -->
+    <Style Selector="Button.capsule">
+      <Setter Property="Background" Value="#1B211E" />
+      <Setter Property="Foreground" Value="#E8B993" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutline}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="16,10" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.capsule:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A2420" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutlineAccent}" />
+    </Style>
+
+    <!-- Relógio da dock (timer, alarme, pomodoro). "ringing": tocando (clique para parar). -->
+    <Style Selector="Button.clockchip">
+      <Setter Property="Background" Value="#161B19" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutline}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="12,9" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.clockchip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1F2522" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutlineAccent}" />
+    </Style>
+    <Style Selector="Button.clockchip.ringing">
+      <Setter Property="Background" Value="#E8B993" />
+      <Setter Property="Foreground" Value="#2B1B0F" />
+    </Style>
+    <Style Selector="Button.clockchip.ringing:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F0C9A8" />
+      <Setter Property="Foreground" Value="#2B1B0F" />
+    </Style>
+
+    <!-- Botões − e + do campo numérico compacto (Stepper) -->
+    <Style Selector="Button.stepbtn">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#B5BAB6" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.stepbtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1F2522" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="Button.stepbtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A302D" />
+    </Style>
+
+    <!-- Botão de destaque (ex.: confirmar no painel). Não usar a classe "accent": o tema Fluent já define uma. -->
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#E8B993" />
+      <Setter Property="Foreground" Value="#2B1B0F" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18,10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F0C8A8" />
+      <Setter Property="Foreground" Value="#2B1B0F" />
+    </Style>
+
+    <!-- Setas do carrossel -->
+    <Style Selector="Button.arrow">
+      <Setter Property="Background" Value="#A60D1110" />
+      <Setter Property="BorderBrush" Value="#40FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="Width" Value="56" />
+      <Setter Property="Height" Value="56" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.arrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F00D1110" />
+      <Setter Property="BorderBrush" Value="#E8B993" />
+    </Style>
+    <Style Selector="Button.arrow:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A2420" />
+      <Setter Property="BorderBrush" Value="#E8B993" />
+    </Style>
+    <!-- A seta cresce um pouco sob o mouse e afunda ao clicar (o tema já anima a mudança de RenderTransform). -->
+    <Style Selector="Button.arrow:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.1)" />
+    </Style>
+    <Style Selector="Button.arrow:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.95)" />
+    </Style>
+
+    <!-- Botão que mostra uma combinação de teclas (Configurações > Atalhos) -->
+    <Style Selector="Button.keys">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.keys:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#161B19" />
+      <Setter Property="BorderBrush" Value="#2A302D" />
+    </Style>
+    <Style Selector="Button.keys.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1B211E" />
+      <Setter Property="BorderBrush" Value="#E8B993" />
+    </Style>
+
+    <!-- Botão redondo do perfil (foto ou inicial) -->
+    <Style Selector="Button.avatar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="#2A302D" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.avatar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutlineAccent}" />
+    </Style>
+
+    <!-- Abas (parte de baixo) -->
+    <Style Selector="Button.tab">
+      <Setter Property="Background" Value="#161B19" />
+      <Setter Property="Foreground" Value="#B5BAB6" />
+      <Setter Property="BorderBrush" Value="#232927" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="10,14" />
+      <Setter Property="MinWidth" Value="64" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D2321" />
+      <Setter Property="BorderBrush" Value="#2E3532" />
+    </Style>
+    <Style Selector="Button.tab.selected">
+      <Setter Property="Background" Value="#262C29" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#3A423E" />
+    </Style>
+    <Style Selector="Button.tab.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#262C29" />
+      <Setter Property="BorderBrush" Value="#3A423E" />
+    </Style>
+
+    <!-- Cartão do carrossel: realce ao passar o mouse, já que ele é clicável -->
+    <Style Selector="Border.card">
+      <Setter Property="BorderBrush" Value="#2A302D" />
+    </Style>
+    <Style Selector="Border.card:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource NanoOutlineCard}" />
+    </Style>
+
+    <!-- Botão de ação perigosa (excluir) -->
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#C95B52" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="18,10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#DB6C62" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!-- Painéis que aparecem sobre a janela (novo, editar, confirmar, configurações) -->
+    <Style Selector="Border.panel">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="#121715" />
+      <Setter Property="BorderBrush" Value="#2A302D" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Padding" Value="24" />
+      <Setter Property="BoxShadow" Value="0 24 60 0 #99000000" />
+    </Style>
+
+    <!-- Opção selecionável em lista (tipo do cartão, categorias das configurações) -->
+    <Style Selector="Button.tile">
+      <Setter Property="Background" Value="#161B19" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderBrush" Value="#232927" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="14,12" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D2321" />
+      <Setter Property="BorderBrush" Value="#2E3532" />
+    </Style>
+    <!-- Quadrado de um diário na lista (e o "+" para criar) -->
+    <Style Selector="Button.diarytile">
+      <Setter Property="Width" Value="200" />
+      <Setter Property="Height" Value="200" />
+      <Setter Property="Background" Value="#151B19" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderBrush" Value="#1E2623" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="36" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.diarytile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1B2321" />
+      <Setter Property="BorderBrush" Value="#3A4A43" />
+    </Style>
+    <Style Selector="Button.tile.selected">
+      <Setter Property="Background" Value="#211D1A" />
+      <Setter Property="BorderBrush" Value="#E8B993" />
+    </Style>
+    <Style Selector="Button.tile.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#262019" />
+      <Setter Property="BorderBrush" Value="#E8B993" />
+    </Style>
+
+    <!-- Campo de texto sem moldura (listas, anotações, células da tabela) -->
+    <Style Selector="TextBox.plain">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="6,6" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="FontSize" Value="15" />
+    </Style>
+    <Style Selector="TextBox.plain:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.plain:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- Item do menu "/" do cartão Misto -->
+    <Style Selector="Button.menuitem">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.menuitem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#1D2321" />
+    </Style>
+    <Style Selector="Button.menuitem.selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2A2420" />
+    </Style>
+
+    <!-- Animações desligadas (Configurações > Geral > Desempenho): a janela ganha a classe "noanim" e as
+         pequenas transições do tema (botão apertado, bolinha do interruptor) também param. -->
+    <Style Selector="Window.noanim :is(Button)">
+      <Setter Property="Transitions" Value="{x:Null}" />
+    </Style>
+    <Style Selector="Window.noanim ToggleSwitch">
+      <Setter Property="KnobTransitions" Value="{x:Null}" />
+    </Style>
+
+    <!-- Tela de login: "vidro" escuro sobre a imagem desfocada (cartão do perfil e doca de perfis) -->
+    <Style Selector="Border.glass">
+      <Setter Property="Background" Value="#A6101514" />
+      <Setter Property="BorderBrush" Value="#26FFFFFF" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="28" />
+      <Setter Property="BoxShadow" Value="0 24 60 0 #73000000" />
+    </Style>
+
+    <!-- Botão só com texto (ex.: "Esqueci a senha") -->
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Foreground" Value="#B3E8E6E1" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#14FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!-- Botão dentro da doca de perfis ("+ Novo perfil") -->
+    <Style Selector="Button.dockbutton">
+      <Setter Property="Background" Value="#1FFFFFFF" />
+      <Setter Property="Foreground" Value="#E8E6E1" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="22" />
+      <Setter Property="Height" Value="44" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.dockbutton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#33FFFFFF" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <!-- Botões de ação dos painéis (Cancelar / Criar / Salvar / Excluir): sempre do mesmo tamanho.
+         Fica por último para ganhar do Padding e da fonte dos outros estilos. -->
+    <Style Selector="Button.action">
+      <Setter Property="MinWidth" Value="108" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Application.Styles>
+</Application>

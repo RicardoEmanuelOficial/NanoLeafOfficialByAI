@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 11 (lançado em 10/11/2026; STS, suporte até 11/2028). Precisa do SDK do .NET 11 instalado. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NanoLeaf</RootNamespace>
+    <AssemblyName>NanoLeaf</AssemblyName>
+    <Product>Nano Leaf</Product>
+    <Version>0.1.0</Version>
+    <InformationalVersion>0.1 (Beta) (C#)</InformationalVersion>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+    <!-- já vem com o Avalonia (renderização); declarado aqui porque o app usa direto, para comprimir imagens -->
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <!-- leitura de sons importados para os relógios (.mp3 e .ogg), 100% C#, sem nada nativo -->
+    <PackageReference Include="NLayer" Version="3.0.1" />
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+  </ItemGroup>
+
+</Project>

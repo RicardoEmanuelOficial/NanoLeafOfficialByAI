@@ -1,0 +1,1031 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:NanoLeaf"
+        x:Class="NanoLeaf.MainWindow"
+        Title="Nano Leaf"
+        Icon="/Assets/icon.png"
+        Width="1280" Height="720"
+        MinWidth="1000" MinHeight="600"
+        Background="#0D1110"
+        FontFamily="Inter"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="36">
+
+  <Grid x:Name="Root">
+
+    <!-- ===== Plano de fundo: duas camadas para fazer a transição suave entre imagens ===== -->
+    <Grid x:Name="BgLayer" IsHitTestVisible="False" ClipToBounds="True">
+      <!-- O desfoque é feito reduzindo a imagem na hora de carregar (veja SetBackground); a ampliação suave
+           (HighQuality) faz o resto. Um efeito de blur ao vivo numa imagem do tamanho da janela pesava muito. -->
+      <Image x:Name="BgImageA" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      <Image x:Name="BgImageB" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      <Border Background="#A60D1110" />
+    </Grid>
+
+    <!-- ===== Tela principal ===== -->
+    <Grid x:Name="MainView" Margin="40,44,40,20" RowDefinitions="Auto,*,Auto,Auto">
+
+      <!-- Barra superior: aba atual | relógio centralizado | configurações e perfil -->
+      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*">
+        <TextBlock x:Name="TabTitle" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+        <StackPanel x:Name="ClockHost" Grid.Column="1" HorizontalAlignment="Center" Background="Transparent"
+                    Cursor="Hand" ToolTip.Tip="Clique para o modo de repouso">
+          <TextBlock x:Name="ClockText" FontSize="34" FontWeight="Bold" HorizontalAlignment="Center" />
+          <TextBlock x:Name="DateText" Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="SettingsButton" Classes="pill icon" ToolTip.Tip="Configurações">
+            <Path Width="16" Height="16" Stretch="Uniform" Fill="#E8E6E1"
+                  Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+          </Button>
+          <Button x:Name="ProfileButton" Classes="avatar" ToolTip.Tip="Perfil" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Carrossel de cartões: clique para entrar, botão direito para editar/excluir -->
+      <Grid Grid.Row="1" Margin="0,24,0,0">
+        <Border x:Name="CardBorder" Classes="card" CornerRadius="20" ClipToBounds="True"
+                BorderThickness="1" Cursor="Hand">
+          <Grid>
+            <!-- Escurece a parte de baixo quando o cartão tem imagem, para o título continuar legível -->
+            <Border x:Name="CardShade" IsVisible="False" IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Color="#00000000" Offset="0.45" />
+                  <GradientStop Color="#B3000000" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+
+            <Border x:Name="TypeChip" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="24,22,0,0" Padding="12,6" CornerRadius="999" Background="#66000000"
+                    IsHitTestVisible="False">
+              <TextBlock x:Name="TypeChipText" FontSize="11" FontWeight="SemiBold" Foreground="#E8E6E1" />
+            </Border>
+
+            <TextBlock x:Name="CardTitle" FontSize="40" FontWeight="SemiBold" Foreground="#EDE9E0"
+                       HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="28,0,0,24" />
+            <TextBlock x:Name="EmptyText" Classes="muted" FontSize="14" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="Esta aba ainda não tem cartões.&#x0A;Use &quot;+ Cartão&quot; para criar o primeiro." />
+          </Grid>
+        </Border>
+
+        <Button x:Name="PrevButton" Classes="arrow" HorizontalAlignment="Left"
+                VerticalAlignment="Center" Margin="20,0,0,0">
+          <!-- A seta fica numa área quadrada com a caixa dela centrada, para ficar no meio do círculo -->
+          <Canvas Width="24" Height="24">
+            <Path Stroke="White" StrokeThickness="3" StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M 16,4 L 8,12 L 16,20" />
+          </Canvas>
+        </Button>
+        <Button x:Name="NextButton" Classes="arrow" HorizontalAlignment="Right"
+                VerticalAlignment="Center" Margin="0,0,20,0">
+          <Canvas Width="24" Height="24">
+            <Path Stroke="White" StrokeThickness="3" StrokeLineCap="Round" StrokeJoin="Round"
+                  Data="M 8,4 L 16,12 L 8,20" />
+          </Canvas>
+        </Button>
+      </Grid>
+
+      <!-- Indicadores -->
+      <StackPanel x:Name="Dots" Grid.Row="2" Orientation="Horizontal" Spacing="6"
+                  HorizontalAlignment="Center" Margin="0,14,0,26" />
+
+      <!-- Barra de abas (dock). O Viewbox só encolhe a barra se ela não couber na janela. -->
+      <Viewbox Grid.Row="3" Stretch="Uniform" StretchDirection="DownOnly"
+               HorizontalAlignment="Center" ClipToBounds="False">
+        <Border x:Name="TabBar" Padding="34,10,34,8" ClipToBounds="False"
+                Background="#121715" BorderBrush="#232927" BorderThickness="1" CornerRadius="16">
+          <StackPanel Orientation="Horizontal" ClipToBounds="False">
+            <StackPanel x:Name="TabsPanel" Orientation="Horizontal" Spacing="6" ClipToBounds="False" />
+
+            <StackPanel x:Name="TailPanel" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0">
+              <Border Width="1" Height="28" Background="#2A302D" Margin="0,0,4,0"
+                      VerticalAlignment="Center" />
+              <Button x:Name="NewTabButton" Classes="capsule" Content="+ Aba"
+                      VerticalAlignment="Center" ToolTip.Tip="Nova aba (Alt +)" />
+              <Button x:Name="NewCardButton" Classes="capsule" Content="+ Cartão"
+                      VerticalAlignment="Center" ToolTip.Tip="Novo cartão nesta aba (Ctrl +)" />
+              <Button x:Name="NewClockButton" Classes="capsule" Content="+ Relógio"
+                      VerticalAlignment="Center" ToolTip.Tip="Novo relógio na dock: timer, alarme ou pomodoro" />
+              <!-- Relógios (timer, alarme, pomodoro): na ponta direita da dock, depois dos botões. Montados no código. -->
+              <StackPanel x:Name="ClockStrip" Orientation="Horizontal" Spacing="8" IsVisible="False" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Viewbox>
+
+    </Grid>
+
+    <!-- ===== Interior do cartão ===== -->
+    <Grid x:Name="Interior" IsVisible="False">
+      <!-- Fundo escuro do interior (aparece junto com a expansão da imagem) -->
+      <Border x:Name="InteriorDim" Background="#EB0D1110" Opacity="0" IsHitTestVisible="False" />
+
+      <!-- A imagem do cartão se expande daqui até virar a faixa do topo do interior -->
+      <Border x:Name="InteriorShell" HorizontalAlignment="Left" VerticalAlignment="Top"
+              ClipToBounds="True" IsHitTestVisible="False" IsVisible="False">
+        <Grid x:Name="ShellOverlay">
+          <Border x:Name="ShellShade" IsVisible="False">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#00000000" Offset="0.45" />
+                <GradientStop Color="#B3000000" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <TextBlock x:Name="ShellTitle" FontSize="40" FontWeight="SemiBold" Foreground="#EDE9E0"
+                     HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="28,0,0,24" />
+        </Grid>
+      </Border>
+
+      <Grid x:Name="InteriorPage" Opacity="0" RowDefinitions="Auto,*">
+
+        <!-- Faixa de cima: a imagem do cartão (ou o degradê) -->
+        <Grid x:Name="InteriorBannerHost" Height="166" ClipToBounds="True">
+          <Grid x:Name="InteriorBannerLayer">
+            <Border x:Name="InteriorBanner" />
+            <Border IsHitTestVisible="False">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Color="#000D1110" Offset="0.35" />
+                  <GradientStop Color="#F00D1110" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+
+            <Border x:Name="InteriorChip" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    Margin="0,50,28,0" Padding="12,6" CornerRadius="999" Background="#66000000"
+                    IsHitTestVisible="False">
+              <TextBlock x:Name="InteriorChipText" FontSize="11" FontWeight="SemiBold" Foreground="#E8E6E1" />
+            </Border>
+
+            <TextBlock x:Name="InteriorTitle" FontSize="38" FontWeight="SemiBold" Foreground="#EDE9E0"
+                       HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="40,0,40,18"
+                       TextTrimming="CharacterEllipsis" />
+          </Grid>
+
+          <Button x:Name="InteriorBack" Classes="pill" Content="← Voltar"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28,50,0,0" />
+
+          <!-- Setas para trocar de cartão sem sair daqui: um par no canto de baixo da faixa, na linha do título.
+               Assim nunca ficam por cima do "Voltar" (canto de cima, à esquerda) nem da etiqueta do tipo (canto de cima, à direita). -->
+          <StackPanel x:Name="InteriorArrows" Orientation="Horizontal" Spacing="10"
+                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,16">
+            <Button x:Name="InteriorPrev" Classes="arrow" Width="44" Height="44" CornerRadius="22"
+                    ToolTip.Tip="Cartão anterior">
+              <Canvas Width="24" Height="24">
+                <Path Stroke="White" StrokeThickness="2.5" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M 15,6 L 9,12 L 15,18" />
+              </Canvas>
+            </Button>
+            <Button x:Name="InteriorNext" Classes="arrow" Width="44" Height="44" CornerRadius="22"
+                    ToolTip.Tip="Próximo cartão">
+              <Canvas Width="24" Height="24">
+                <Path Stroke="White" StrokeThickness="2.5" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M 9,6 L 15,12 L 9,18" />
+              </Canvas>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- Conteúdo do cartão (muda conforme o tipo) -->
+        <Border x:Name="InteriorBody" Grid.Row="1" Padding="40,12,40,28" />
+      </Grid>
+    </Grid>
+
+    <!-- ===== Diário: um espaço à parte (Ctrl+Alt+Shift+Z). A lista de diários e a página de cada um ===== -->
+    <Grid x:Name="DiaryLayer" IsVisible="False" Opacity="0" Background="#0B100F">
+      <!-- Lista: um quadrado "+" para criar e um quadrado por diário -->
+      <Grid x:Name="DiaryListPage" Margin="56,64,56,32" RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,Auto,*">
+          <Button x:Name="DiaryExit" Classes="pill" Content="← Voltar" VerticalAlignment="Center" Margin="0,0,20,0" />
+          <TextBlock Grid.Column="1" Text="Diário" FontSize="30" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock x:Name="DiaryHint" Grid.Column="2" Classes="muted" FontSize="12" Margin="24,0,0,0"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" Margin="0,30,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <WrapPanel x:Name="DiaryTiles" Margin="0,0,0,12" />
+        </ScrollViewer>
+      </Grid>
+
+      <!-- Dentro de um diário: visual da anotação (campo grande de texto) -->
+      <Grid x:Name="DiaryPage" IsVisible="False" Margin="56,64,56,32" RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <Button x:Name="DiaryBack" Classes="pill" Content="← Diários" VerticalAlignment="Center" Margin="0,0,20,0" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <Border x:Name="DiaryPageIcon" Width="44" Height="44" CornerRadius="12" VerticalAlignment="Center" IsVisible="False" />
+            <TextBlock x:Name="DiaryPageTitle" FontSize="32" FontWeight="SemiBold" Foreground="#EDE9E0"
+                       TextTrimming="CharacterEllipsis" MaxWidth="700" />
+            <Border x:Name="DiaryLockMark" VerticalAlignment="Center" ToolTip.Tip="Diário com senha" />
+          </StackPanel>
+          <TextBlock x:Name="DiaryStatus" Grid.Column="2" Classes="muted" FontSize="12" VerticalAlignment="Center" Margin="0,0,16,0" />
+          <Button x:Name="DiaryEdit" Grid.Column="3" Classes="pill" Content="Editar" VerticalAlignment="Center" />
+        </Grid>
+        <Border x:Name="DiaryEditorHost" Grid.Row="1" Margin="0,24,0,0" />
+      </Grid>
+    </Grid>
+
+    <!-- ===== Tela de login: sempre aparece ao abrir. Relógio pequeno em cima; no meio, um carrossel de perfis sem
+         moldura: o perfil atual dentro de um anel fixo e o anterior e o próximo menores dos lados (clique num vizinho,
+         ← → ou as setas para trocar); embaixo, a doca com todos os perfis (segurar e arrastar muda a ordem).
+         Fundo, fonte, contorno e animações seguem o perfil selecionado. ===== -->
+    <Grid x:Name="LoginLayer" IsVisible="False" Background="#0B100F" ClipToBounds="True">
+      <!-- Fundo do perfil (Aparência > Fundo da tela de login): imagem desfocada, com fade ao trocar -->
+      <Grid x:Name="LoginBackdrop" IsHitTestVisible="False" ClipToBounds="True">
+        <Image x:Name="LoginImageA" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <Image x:Name="LoginImageB" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <!-- escurece em cima (relógio) e embaixo (doca) -->
+        <Border>
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+              <GradientStop Color="#8C0B100F" Offset="0" />
+              <GradientStop Color="#4D0B100F" Offset="0.4" />
+              <GradientStop Color="#D90B100F" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+        </Border>
+        <!-- sombra suave e redonda no meio: o nome e a senha ficam legíveis sem precisar de moldura -->
+        <Border>
+          <Border.Background>
+            <RadialGradientBrush Center="50%,56%" GradientOrigin="50%,56%" RadiusX="42%" RadiusY="38%">
+              <GradientStop Color="#8C0B100F" Offset="0" />
+              <GradientStop Color="#000B100F" Offset="1" />
+            </RadialGradientBrush>
+          </Border.Background>
+        </Border>
+      </Grid>
+
+      <Grid RowDefinitions="Auto,*,Auto" Margin="24,24,24,22">
+        <!-- Relógio e data (pequenos, no alto) -->
+        <StackPanel x:Name="LoginClock" HorizontalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock x:Name="LoginTime" FontSize="54" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center">
+            <TextBlock.Effect>
+              <DropShadowEffect BlurRadius="16" OffsetX="0" OffsetY="2" Color="#000000" Opacity="0.45" />
+            </TextBlock.Effect>
+          </TextBlock>
+          <TextBlock x:Name="LoginDate" FontSize="14" Foreground="#E6FFFFFF" HorizontalAlignment="Center" Margin="0,-2,0,0">
+            <TextBlock.Effect>
+              <DropShadowEffect BlurRadius="10" OffsetX="0" OffsetY="1" Color="#000000" Opacity="0.5" />
+            </TextBlock.Effect>
+          </TextBlock>
+        </StackPanel>
+
+        <!-- Perfis: carrossel compacto (o atual no anel do meio, o anterior e o próximo dos lados) com as setas coladas -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <Grid ColumnDefinitions="Auto,Auto,Auto" HorizontalAlignment="Center">
+            <Button x:Name="LoginPrev" Classes="arrow" Width="34" Height="34" CornerRadius="17" VerticalAlignment="Center"
+                    ToolTip.Tip="Perfil anterior (←)" />
+
+            <Grid x:Name="LoginCarousel" Grid.Column="1" Width="296" Height="112" Margin="4,0">
+              <!-- Anel fixo no meio: as fotos passam por ele; fica na cor do contorno do perfil -->
+              <Border x:Name="LoginCenterRing" Width="108" Height="108" CornerRadius="54" BorderThickness="2"
+                      BorderBrush="#E8B993" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      IsHitTestVisible="False" ZIndex="1000" />
+            </Grid>
+
+            <Button x:Name="LoginNext" Grid.Column="2" Classes="arrow" Width="34" Height="34" CornerRadius="17"
+                    VerticalAlignment="Center" ToolTip.Tip="Próximo perfil (→)" />
+          </Grid>
+
+          <TextBlock x:Name="LoginGreeting" FontSize="20" FontWeight="SemiBold" Foreground="White"
+                     HorizontalAlignment="Center" TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                     MaxWidth="440" Margin="0,8,0,0">
+            <TextBlock.Effect>
+              <DropShadowEffect BlurRadius="14" OffsetX="0" OffsetY="2" Color="#000000" Opacity="0.55" />
+            </TextBlock.Effect>
+          </TextBlock>
+
+          <!-- Senha e Entrar. Altura mínima fixa: o carrossel não pula entre perfis com e sem senha. -->
+          <StackPanel x:Name="LoginFields" Width="250" MinHeight="146" Spacing="9" Margin="0,12,0,0"
+                      HorizontalAlignment="Center">
+            <TextBox x:Name="LoginBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Senha"
+                     CornerRadius="10" Height="36" VerticalContentAlignment="Center" />
+            <Button x:Name="LoginEnter" Classes="primary action" Content="Entrar"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            <Button x:Name="LoginForgot" Classes="link" Content="Esqueci a senha" HorizontalAlignment="Center" />
+            <TextBlock x:Name="LoginError" IsVisible="False" Foreground="#FF9A90" FontSize="12"
+                       TextAlignment="Center" TextWrapping="Wrap">
+              <TextBlock.Effect>
+                <DropShadowEffect BlurRadius="8" OffsetX="0" OffsetY="1" Color="#000000" Opacity="0.7" />
+              </TextBlock.Effect>
+            </TextBlock>
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Doca com todos os perfis: clique escolhe, segurar e arrastar muda a ordem; e o botão de criar -->
+        <StackPanel Grid.Row="2" HorizontalAlignment="Center" Spacing="8">
+          <Border x:Name="LoginDock" Classes="glass" CornerRadius="999" Padding="8" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <StackPanel x:Name="LoginStrip" Orientation="Horizontal" Spacing="6" />
+              <Button x:Name="LoginNewProfile" Classes="dockbutton" ToolTip.Tip="Criar um perfil novo" />
+            </StackPanel>
+          </Border>
+          <TextBlock x:Name="LoginHint" Text="← → trocam de perfil · segure e arraste as fotos desta barra para mudar a ordem"
+                     FontSize="11" Foreground="#80FFFFFF" HorizontalAlignment="Center" IsHitTestVisible="False" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- ===== Faixa da barra de título: o app se estende até aqui; só marca e ícone ===== -->
+    <Grid x:Name="TitleStrip" Height="36" VerticalAlignment="Top" Background="Transparent">
+      <StackPanel x:Name="TitleBrand" Orientation="Horizontal" Spacing="8" Margin="14,0,0,0"
+                  VerticalAlignment="Center" IsHitTestVisible="False">
+        <Image Source="/Assets/icon.png" Width="18" Height="18" />
+        <TextBlock Text="Nano Leaf" FontSize="12" Foreground="#9AA29E" VerticalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+
+    <!-- ===== Modo de repouso: relógio no centro, fundo desfocado com imagens dos cartões ===== -->
+    <Grid x:Name="RestLayer" IsVisible="False" Background="Transparent">
+      <!-- Uma imagem de cartão por vez, com fade cruzado entre elas (duas camadas) -->
+      <Grid x:Name="RestBackdrop" IsHitTestVisible="False" ClipToBounds="True" Opacity="0">
+        <Image x:Name="RestImageA" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <Image x:Name="RestImageB" Stretch="UniformToFill" Opacity="0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Grid>
+      <Border x:Name="RestScrim" Background="#A60D1110" IsHitTestVisible="False" />
+
+      <!-- A área em volta do relógio também conta como "o relógio": só clicar fora dela sai do repouso -->
+      <Border x:Name="RestClock" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Padding="56,36" Background="Transparent" RenderTransformOrigin="50%,50%">
+        <StackPanel Spacing="4" HorizontalAlignment="Center">
+          <SelectableTextBlock x:Name="RestTime" FontSize="140" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" />
+          <StackPanel x:Name="RestDetails" Spacing="6" HorizontalAlignment="Center">
+            <SelectableTextBlock x:Name="RestDate" FontSize="24" Foreground="#D6DAD6" HorizontalAlignment="Center" />
+            <SelectableTextBlock x:Name="RestWeather" FontSize="24" Foreground="#E8B993" HorizontalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock x:Name="RestHint" Text="Clique fora do relógio ou pressione Esc para sair"
+                 FontSize="12" Foreground="#80FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                 Margin="0,0,0,28" IsHitTestVisible="False" />
+    </Grid>
+
+    <!-- ===== Painéis sobre a janela ===== -->
+    <Grid x:Name="Overlay" IsVisible="False">
+      <Border x:Name="Scrim" Background="#B3000000" />
+
+      <!-- Busca rápida (Alt+Q), estilo Spotlight: campo grande em cima e os cartões encontrados embaixo, cada um com
+           a aba dele no canto direito. A distância do topo acompanha a altura da janela (veja OpenSearch). -->
+      <Border x:Name="SearchPanel" Classes="panel" Width="660" Padding="0" CornerRadius="16"
+              VerticalAlignment="Top" Margin="0,120,0,0" IsVisible="False">
+        <StackPanel>
+          <Grid ColumnDefinitions="Auto,*,Auto" Height="62" Margin="20,0,16,0">
+            <Border x:Name="SearchIcon" VerticalAlignment="Center" />
+            <TextBox x:Name="SearchBox" Grid.Column="1" Classes="plain" FontSize="20" MaxLength="80"
+                     Watermark="Buscar cartões em todas as abas" VerticalAlignment="Center" Margin="10,0,10,0" />
+            <Border Grid.Column="2" VerticalAlignment="Center" Padding="8,3" CornerRadius="6"
+                    Background="#1D2321" BorderBrush="#2E3532" BorderThickness="1">
+              <TextBlock Text="Esc" FontSize="11" FontWeight="SemiBold" Foreground="#9AA29E" />
+            </Border>
+          </Grid>
+          <Border x:Name="SearchDivider" Height="1" Background="#232927" IsVisible="False" />
+          <ScrollViewer x:Name="SearchScroll" MaxHeight="430" IsVisible="False"
+                        HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="SearchResults" Margin="8,8,8,8" Spacing="2" />
+          </ScrollViewer>
+          <TextBlock x:Name="SearchEmpty" IsVisible="False" Margin="22,16,22,16" FontSize="13" Classes="muted"
+                     TextWrapping="Wrap" />
+          <Border Height="1" Background="#232927" />
+          <Grid ColumnDefinitions="*,Auto" Margin="20,9,20,10">
+            <TextBlock x:Name="SearchHint" Text="↑ ↓ escolher   ·   Enter abrir   ·   Esc fechar" FontSize="11" Classes="muted" />
+            <TextBlock x:Name="SearchCount" Grid.Column="1" FontSize="11" Classes="muted" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Nova aba / novo cartão -->
+      <Border x:Name="PromptPanel" Classes="panel" Width="440" IsVisible="False">
+        <StackPanel Spacing="12">
+          <TextBlock x:Name="PromptTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBox x:Name="PromptBox" MaxLength="40" />
+
+          <StackPanel x:Name="TypeSection" Spacing="8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <TextBlock Text="Tipo do cartão" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+              <!-- Lupa: abre o campo de busca dos tipos (o ícone é desenhado no código) -->
+              <Button x:Name="TypeSearchButton" Grid.Column="2" Classes="pill" Width="28" Height="28" Padding="0"
+                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                      ToolTip.Tip="Pesquisar tipo de cartão" />
+            </Grid>
+            <TextBox x:Name="TypeSearchBox" IsVisible="False" MaxLength="30" Watermark="Pesquisar tipo de cartão…" />
+            <!-- Uma linha com os tipos lado a lado, todos da mesma altura -->
+            <UniformGrid x:Name="TypePicker" Columns="3" Margin="0,0,-8,-8" />
+            <TextBlock x:Name="TypeEmptyText" Text="Nenhum tipo encontrado." Classes="muted" FontSize="12" IsVisible="False" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="PromptCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="PromptOk" Classes="primary action" Content="Criar" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Relógio da dock: tipo (timer, alarme, pomodoro), nome e as opções do tipo -->
+      <Border x:Name="ClockPanel" Classes="panel" Width="480" IsVisible="False">
+        <StackPanel Spacing="12">
+          <TextBlock x:Name="ClockPanelTitle" Text="Novo relógio" FontSize="16" FontWeight="SemiBold" />
+          <UniformGrid x:Name="ClockKindPicker" Columns="3" Margin="0,0,-8,-8" />
+          <TextBox x:Name="ClockNameBox" MaxLength="24" Watermark="Nome (opcional), ex.: Chá" />
+
+          <!-- Timer: horas, minutos e segundos lado a lado + atalhos -->
+          <StackPanel x:Name="TimerSection" Spacing="8">
+            <TextBlock Text="Duração" Classes="muted" FontSize="12" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <v:Stepper x:Name="TimerHoursBox" Minimum="0" Maximum="23" Width="96" />
+              <TextBlock Text="h" VerticalAlignment="Center" Classes="muted" Margin="0,0,8,0" />
+              <v:Stepper x:Name="TimerMinutesBox" Minimum="0" Maximum="59" Width="96" />
+              <TextBlock Text="min" VerticalAlignment="Center" Classes="muted" Margin="0,0,8,0" />
+              <v:Stepper x:Name="TimerSecondsBox" Minimum="0" Maximum="59" Step="5" Width="96" />
+              <TextBlock Text="s" VerticalAlignment="Center" Classes="muted" />
+            </StackPanel>
+            <WrapPanel x:Name="TimerPresets" />
+          </StackPanel>
+
+          <!-- Alarme: hora, minuto e "repetir" numa linha só -->
+          <StackPanel x:Name="AlarmSection" Spacing="8">
+            <TextBlock Text="Horário" Classes="muted" FontSize="12" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <v:Stepper x:Name="AlarmHourBox" Minimum="0" Maximum="23" TwoDigits="True" Width="96" />
+              <TextBlock Text=":" VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" />
+              <v:Stepper x:Name="AlarmMinuteBox" Minimum="0" Maximum="59" TwoDigits="True" Width="96" />
+              <CheckBox x:Name="AlarmRepeatCheck" Content="Repetir todo dia" Margin="14,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Pomodoro: os quatro tempos lado a lado -->
+          <StackPanel x:Name="PomodoroSection" Spacing="10">
+            <Grid ColumnDefinitions="*,8,*,8,*,8,*" RowDefinitions="Auto,Auto">
+              <TextBlock Text="Foco (min)" Classes="muted" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="2,0,0,5" />
+              <TextBlock Grid.Column="2" Text="Pausa (min)" Classes="muted" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="2,0,0,5" />
+              <TextBlock Grid.Column="4" Text="Pausa longa (min)" Classes="muted" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="2,0,0,5" />
+              <TextBlock Grid.Column="6" Text="Longa a cada (focos)" Classes="muted" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Bottom" Margin="2,0,0,5" />
+              <v:Stepper x:Name="PomoFocusBox" Grid.Row="1" Minimum="1" Maximum="180" Step="5" />
+              <v:Stepper x:Name="PomoShortBox" Grid.Row="1" Grid.Column="2" Minimum="1" Maximum="60" />
+              <v:Stepper x:Name="PomoLongBox" Grid.Row="1" Grid.Column="4" Minimum="1" Maximum="90" Step="5" />
+              <v:Stepper x:Name="PomoEveryBox" Grid.Row="1" Grid.Column="6" Minimum="1" Maximum="12" />
+            </Grid>
+            <CheckBox x:Name="PomoAutoCheck" Content="Começar a próxima etapa sozinho" />
+          </StackPanel>
+
+          <TextBlock x:Name="ClockPanelError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+          <TextBlock Text="Na dock: clique no relógio para iniciar, pausar ou parar o toque; botão direito para reiniciar, editar ou excluir. O som se escolhe em Configurações › Aparência."
+                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button x:Name="ClockDelete" Classes="pill action" Content="Excluir" Foreground="#E5736B" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button x:Name="ClockCancel" Classes="pill action" Content="Cancelar" />
+              <Button x:Name="ClockSave" Classes="primary action" Content="Criar e iniciar" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Editar cartão: duas colunas (imagem à esquerda; título, cor e posição à direita) -->
+      <Border x:Name="EditPanel" Classes="panel" Width="820" IsVisible="False">
+        <ScrollViewer x:Name="EditScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" Margin="0,0,8,0">
+          <TextBlock Text="Editar cartão" FontSize="18" FontWeight="SemiBold" />
+
+          <Grid ColumnDefinitions="*,36,*">
+            <!-- Coluna da esquerda: imagem -->
+            <StackPanel Grid.Column="0" Spacing="6">
+              <TextBlock Text="Imagem" Classes="muted" />
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Border x:Name="EditPreview" Width="112" Height="64" CornerRadius="10"
+                        BorderBrush="#2A302D" BorderThickness="1" />
+                <StackPanel Spacing="8" VerticalAlignment="Center">
+                  <Button x:Name="EditPickImage" Classes="pill" Content="Escolher imagem…" />
+                  <Button x:Name="EditRemoveImage" Classes="pill" Content="Remover imagem" />
+                </StackPanel>
+              </StackPanel>
+              <!-- Ajuste de posição e zoom da imagem (só aparece quando há imagem) -->
+              <Border x:Name="EditFrameHost" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <!-- Coluna da direita: título, cor e posição -->
+            <StackPanel Grid.Column="2" Spacing="18">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Título" Classes="muted" />
+                <TextBox x:Name="EditTitleBox" MaxLength="40" />
+              </StackPanel>
+
+              <StackPanel Spacing="8">
+                <TextBlock Text="Cor do cartão" Classes="muted" />
+                <WrapPanel x:Name="EditColors" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBox x:Name="EditColorBox" Width="130" MaxLength="9" Watermark="#RRGGBB" />
+                  <TextBlock x:Name="EditColorNote" Classes="muted" FontSize="11" TextWrapping="Wrap" Width="190"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Spacing="6">
+                <TextBlock Text="Posição" Classes="muted" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <Button x:Name="EditMoveLeft" Classes="pill" Content="←" ToolTip.Tip="Mover para antes" />
+                  <TextBlock x:Name="EditPositionText" VerticalAlignment="Center" />
+                  <Button x:Name="EditMoveRight" Classes="pill" Content="→" ToolTip.Tip="Mover para depois" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="EditCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="EditSave" Classes="primary action" Content="Salvar" />
+          </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Confirmação (excluir) -->
+      <Border x:Name="ConfirmPanel" Classes="panel" Width="400" IsVisible="False">
+        <StackPanel Spacing="12">
+          <TextBlock x:Name="ConfirmTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="ConfirmMessage" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="ConfirmCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="ConfirmOk" Classes="danger action" Content="Excluir" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Criar / editar diário: imagem à esquerda; título e ocultar no meio; senhas à direita -->
+      <Border x:Name="DiaryPanel" Classes="panel" Width="920" IsVisible="False">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="18" Margin="0,0,8,0">
+          <TextBlock x:Name="DiaryPanelTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="Auto,32,*,32,*">
+            <!-- Ícone / imagem do diário, como a imagem de um cartão -->
+            <StackPanel Grid.Column="0" Spacing="8" Width="220">
+              <TextBlock Text="Ícone / imagem" Classes="muted" />
+              <Border x:Name="DiaryImagePlaceholder" Width="200" Height="200" CornerRadius="36"
+                      Background="#151B19" BorderBrush="#232927" BorderThickness="1">
+                <TextBlock Text="Sem imagem" Classes="muted" FontSize="12"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <Border x:Name="DiaryFrameHost" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="DiaryPickImage" Classes="pill" Content="Escolher imagem…" />
+                <Button x:Name="DiaryRemoveImage" Classes="pill" Content="Remover" />
+              </StackPanel>
+            </StackPanel>
+
+            <!-- Título e ocultar -->
+            <StackPanel Grid.Column="2" Spacing="20">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Título" Classes="muted" />
+                <TextBox x:Name="DiaryTitleBox" MaxLength="40" Watermark="Nome do diário" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="Diário oculto" FontSize="13" />
+                  <TextBlock Text="Na lista, o ícone/imagem e o título ficam escondidos (aparece um quadrado genérico)."
+                             Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+                <ToggleSwitch x:Name="DiaryHiddenToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Senhas -->
+            <StackPanel Grid.Column="4" Spacing="8">
+              <TextBlock Text="Senha (opcional)" Classes="muted" />
+              <TextBox x:Name="DiaryPasswordBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Sem senha" />
+              <TextBox x:Name="DiaryPasswordConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha" IsVisible="False" />
+
+              <StackPanel x:Name="DiaryResetSection" Spacing="8" Margin="0,10,0,0" IsVisible="False">
+                <TextBlock x:Name="DiaryResetLabel" Text="Senha de reset (opcional)" Classes="muted" />
+                <TextBox x:Name="DiaryResetBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Para redefinir a senha se esquecê-la" />
+                <TextBox x:Name="DiaryResetConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha de reset" IsVisible="False" />
+                <CheckBox x:Name="DiaryResetRemove" Content="Remover a senha de reset atual" IsVisible="False" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+
+          <TextBlock x:Name="DiaryPanelNote" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock x:Name="DiaryPanelError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="DiaryPanelCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="DiaryPanelOk" Classes="primary action" Content="Criar" />
+          </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Senha do diário (abrir, editar ou excluir um diário com senha) -->
+      <Border x:Name="DiaryUnlockPanel" Classes="panel" Width="460" IsVisible="False">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="UnlockTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock x:Name="UnlockMessage" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          <TextBox x:Name="UnlockBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Senha" />
+          <TextBlock x:Name="UnlockError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4,0,0">
+            <Button x:Name="UnlockForgot" Classes="pill" Content="Esqueci a senha" IsVisible="False" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button x:Name="UnlockCancel" Classes="pill action" Content="Cancelar" />
+              <Button x:Name="UnlockOk" Classes="primary action" Content="Confirmar" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Senha de login do app (e senha de reset) -->
+      <Border x:Name="LoginPanel" Classes="panel" Width="700" IsVisible="False">
+        <StackPanel Spacing="18">
+          <TextBlock x:Name="LoginPanelTitle" Text="Senha de login" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+          <Grid ColumnDefinitions="*,32,*">
+            <StackPanel Grid.Column="0" Spacing="8">
+              <TextBlock Text="Senha (opcional)" Classes="muted" />
+              <TextBox x:Name="LoginPwBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Sem senha" />
+              <TextBox x:Name="LoginPwConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha" IsVisible="False" />
+            </StackPanel>
+
+            <StackPanel x:Name="LoginResetSection" Grid.Column="2" Spacing="8" IsVisible="False">
+              <TextBlock Text="Senha de reset (opcional)" Classes="muted" />
+              <TextBox x:Name="LoginResetBox" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Para redefinir a senha se esquecê-la" />
+              <TextBox x:Name="LoginResetConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha de reset" IsVisible="False" />
+              <CheckBox x:Name="LoginResetRemove" Content="Remover a senha de reset atual" IsVisible="False" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock x:Name="LoginPanelNote" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock x:Name="LoginPanelError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="LoginPanelCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="LoginPanelOk" Classes="primary action" Content="Salvar" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Novo perfil (criado na tela de login) -->
+      <Border x:Name="NewProfilePanel" Classes="panel" Width="760" IsVisible="False">
+        <StackPanel Spacing="18">
+          <TextBlock Text="Novo perfil" FontSize="18" FontWeight="SemiBold" />
+
+          <Grid ColumnDefinitions="Auto,32,*">
+            <StackPanel Spacing="10">
+              <Border x:Name="NewProfilePreview" Width="96" Height="96" HorizontalAlignment="Center" />
+              <Button x:Name="NewProfilePickPhoto" Classes="pill" Content="Escolher foto…" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+              <Button x:Name="NewProfileRemovePhoto" Classes="pill" Content="Remover foto" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Spacing="16">
+              <StackPanel Spacing="6">
+                <TextBlock Text="Nome" Classes="muted" />
+                <TextBox x:Name="NewProfileName" MaxLength="40" Watermark="Como você quer ser chamado?" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="*,20,*">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Senha (opcional)" Classes="muted" />
+                  <TextBox x:Name="NewProfilePw" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Sem senha" />
+                  <TextBox x:Name="NewProfilePwConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha" IsVisible="False" />
+                </StackPanel>
+                <StackPanel x:Name="NewProfileResetSection" Grid.Column="2" Spacing="8" IsVisible="False">
+                  <TextBlock Text="Senha de reset (opcional)" Classes="muted" />
+                  <TextBox x:Name="NewProfileReset" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Para redefinir a senha" />
+                  <TextBox x:Name="NewProfileResetConfirm" PasswordChar="•" Classes="revealPasswordButton" MaxLength="64" Watermark="Repita a senha de reset" IsVisible="False" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Grid>
+
+          <TextBlock Text="Cada perfil tem as próprias abas, cartões, diários, configurações e imagens. Sem senha, basta escolher o perfil e clicar em Entrar. A foto pode ser ajustada depois, no menu do perfil."
+                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          <TextBlock x:Name="NewProfileError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="NewProfileCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="NewProfileCreate" Classes="primary action" Content="Criar perfil" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Perfil (botão da foto, no canto de cima): compacto. Foto e nome; ajuste da foto só quando pedido; conta. -->
+      <Border x:Name="ProfilePanel" Classes="panel" Width="540" IsVisible="False">
+        <StackPanel Spacing="16">
+          <TextBlock Text="Perfil" FontSize="18" FontWeight="SemiBold" />
+
+          <Grid ColumnDefinitions="Auto,18,*">
+            <Border x:Name="ProfilePreview" Width="76" Height="76" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="2" Spacing="8">
+              <TextBox x:Name="ProfileNameBox" MaxLength="40" Watermark="Seu nome (aparece na tela de login)" />
+              <TextBlock x:Name="ProfileError" IsVisible="False" FontSize="12" Foreground="#E5736B" TextWrapping="Wrap" />
+              <WrapPanel>
+                <Button x:Name="ProfilePickPhoto" Classes="pill" Content="Escolher foto…" Margin="0,0,6,6" />
+                <Button x:Name="ProfileRemovePhoto" Classes="pill" Content="Remover" Margin="0,0,6,6" />
+                <Button x:Name="ProfileAdjustPhoto" Classes="pill" Content="Ajustar foto" Margin="0,0,6,6"
+                        ToolTip.Tip="Mover e dar zoom na foto" />
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+
+          <!-- Ajuste de posição e zoom da foto (aparece com "Ajustar foto") -->
+          <Border x:Name="ProfileFrameHost" HorizontalAlignment="Center" IsVisible="False" />
+
+          <Border Height="1" Background="#232927" />
+
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Conta" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock x:Name="ProfileSecurityText" FontSize="11" Foreground="#9AA29E" VerticalAlignment="Center"
+                         TextWrapping="Wrap" MaxWidth="420" />
+            </StackPanel>
+            <WrapPanel>
+              <Button x:Name="ProfileSetPassword" Classes="pill" Content="Definir senha…" Margin="0,0,6,6"
+                      ToolTip.Tip="A senha protege a entrada neste perfil, mas não criptografa os dados (apenas os diários com senha são criptografados)." />
+              <Button x:Name="ProfileSwitch" Classes="pill" Content="Trocar de perfil" Margin="0,0,6,6" />
+              <Button x:Name="ProfileDelete" Classes="pill" Content="Excluir perfil…" Foreground="#E5736B" Margin="0,0,6,6" />
+            </WrapPanel>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button x:Name="ProfileCancel" Classes="pill action" Content="Cancelar" />
+            <Button x:Name="ProfileSave" Classes="primary action" Content="Salvar" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Configurações -->
+      <Border x:Name="SettingsPanel" Classes="panel" Width="780" Height="540" IsVisible="False">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="Configurações" FontSize="18" FontWeight="SemiBold" />
+
+          <Grid Grid.Row="1" ColumnDefinitions="180,*" Margin="0,18,0,18">
+            <StackPanel x:Name="SettingsNav" Spacing="6" />
+
+            <Border Grid.Column="1" Margin="16,0,0,0" CornerRadius="12" Background="#161B19" ClipToBounds="True">
+              <Grid>
+                <!-- Categorias ainda sem opções -->
+                <StackPanel x:Name="PlaceholderPage" Margin="22" Spacing="10">
+                  <TextBlock x:Name="SettingsSectionTitle" FontSize="16" FontWeight="SemiBold" />
+                  <TextBlock x:Name="SettingsSectionBody" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Geral -->
+                <ScrollViewer x:Name="GeneralPage" IsVisible="False"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="22,20,26,22" Spacing="28">
+
+                    <!-- Desempenho (primeira opção) -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Desempenho" FontSize="16" FontWeight="SemiBold" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Desligar todas as animações e transições" FontSize="13" />
+                          <TextBlock Text="Tudo muda na hora, sem movimento: abrir e trocar cartões, Diário, modo de repouso, troca de fundo, zoom das abas, avisos e a tela de login deste perfil. Deixa o app mais leve, bom para computadores mais simples."
+                                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AnimationsOffToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+
+                    <!-- Relógio -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Relógio" FontSize="16" FontWeight="SemiBold" />
+
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Relógio de 12 horas" FontSize="13" />
+                          <TextBlock Text="Mostra a hora no formato de 12 horas em vez de 24." Classes="muted" FontSize="11" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="Clock12Toggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+
+                      <Grid x:Name="AmPmRow" ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Mostrar AM/PM" FontSize="13" />
+                          <TextBlock Text="Desligue para mostrar só a hora (ex.: 3:16). Só vale no relógio de 12 horas." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AmPmToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+                    </StackPanel>
+
+                    <!-- Clima -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Clima" FontSize="16" FontWeight="SemiBold" />
+
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Mostrar o clima" FontSize="13" />
+                          <TextBlock Text="Aparece ao lado da data, embaixo do relógio, e ao lado do mês nos calendários." Classes="muted" FontSize="11" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="WeatherToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+
+                      <StackPanel x:Name="WeatherCityPanel" Spacing="6">
+                        <TextBlock Text="Cidade" Classes="muted" />
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBox x:Name="WeatherCityBox" MaxLength="60" Watermark="Automático (pela sua conexão)" />
+                          <Button x:Name="WeatherCityApply" Grid.Column="1" Classes="pill" Content="Aplicar" Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock x:Name="WeatherPlaceText" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </StackPanel>
+
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- Aparência -->
+                <ScrollViewer x:Name="AppearancePage" IsVisible="False"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="22,20,26,22" Spacing="28">
+
+                    <!-- Plano de fundo -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Plano de fundo" FontSize="16" FontWeight="SemiBold" />
+
+                      <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Border x:Name="BgPreview" Width="112" Height="64" CornerRadius="10"
+                                BorderBrush="#2A302D" BorderThickness="1" Background="#0D1110" />
+                        <StackPanel Spacing="8" VerticalAlignment="Center">
+                          <Button x:Name="BgPick" Classes="pill" Content="Escolher imagem…" />
+                          <Button x:Name="BgRemove" Classes="pill" Content="Remover imagem" />
+                        </StackPanel>
+                      </StackPanel>
+
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Usar a imagem do cartão atual" FontSize="13" />
+                          <TextBlock Text="O fundo acompanha a imagem do cartão que está aberto. Cartões sem imagem usam a imagem escolhida acima."
+                                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="UseCardBgToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="Desfoque do fundo" FontSize="13" />
+                          <TextBlock x:Name="BlurValueText" Grid.Column="1" Classes="muted" FontSize="12" />
+                        </Grid>
+                        <Slider x:Name="BlurSlider" Minimum="0" Maximum="40" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Barra de abas -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Barra de abas" FontSize="16" FontWeight="SemiBold" />
+                      <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="Zoom da animação das abas" FontSize="13" />
+                          <TextBlock x:Name="DockZoomText" Grid.Column="1" Classes="muted" FontSize="12" />
+                        </Grid>
+                        <Slider x:Name="DockZoomSlider" Minimum="1" Maximum="2" TickFrequency="0.05"
+                                IsSnapToTickEnabled="True" />
+                        <TextBlock Text="Quanto a aba sob o mouse cresce. Em 1,00× o efeito fica desligado." Classes="muted" FontSize="11" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Fonte: a do app (geral) e, se quiser, outras dentro dos cartões e dos diários -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Fonte" FontSize="16" FontWeight="SemiBold" />
+                      <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto">
+                        <TextBlock Text="Texto do app" FontSize="13" VerticalAlignment="Center" />
+                        <ComboBox x:Name="FontCombo" Grid.Column="1" HorizontalAlignment="Stretch" MaxDropDownHeight="320" />
+
+                        <TextBlock Grid.Row="1" Text="Dentro dos cartões" FontSize="13" VerticalAlignment="Center"
+                                   Margin="0,10,0,0" />
+                        <ComboBox x:Name="CardFontCombo" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="320" Margin="0,10,0,0" />
+
+                        <TextBlock Grid.Row="2" Text="Dentro dos diários" FontSize="13" VerticalAlignment="Center"
+                                   Margin="0,10,0,0" />
+                        <ComboBox x:Name="DiaryFontCombo" Grid.Row="2" Grid.Column="1" HorizontalAlignment="Stretch"
+                                  MaxDropDownHeight="320" Margin="0,10,0,0" />
+                      </Grid>
+                      <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="FontImport" Classes="pill" Content="Importar fonte…" VerticalAlignment="Center" />
+                        <TextBlock x:Name="FontImportStatus" IsVisible="False" FontSize="12" Foreground="#E8B993"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360" />
+                      </StackPanel>
+                      <TextBlock Text="A fonte do app vale para todo o texto (e para a tela de login deste perfil). Dentro dos cartões (título e conteúdo) e dos diários (título e texto) dá para usar outra, ou deixar “Igual à do app”. Fontes importadas (.ttf ou .otf) aparecem nas três listas, em todos os perfis. Uma fonte que não existir mais volta para a padrão."
+                                 Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Contorno -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Contorno" FontSize="16" FontWeight="SemiBold" />
+                      <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="Mostrar o contorno" FontSize="13" />
+                          <TextBlock Text="A borda colorida dos botões “+ Aba” e “+ Cartão”, dos avisos, do cartão e da foto do perfil sob o mouse e do perfil selecionado na tela de login."
+                                     Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="OutlineToggle" Grid.Column="1" OnContent="" OffContent="" Margin="16,0,0,0" />
+                      </Grid>
+                      <StackPanel x:Name="OutlineColorSection" Spacing="8">
+                        <TextBlock Text="Cor do contorno" FontSize="13" />
+                        <WrapPanel x:Name="OutlineColors" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                          <TextBox x:Name="OutlineColorBox" Width="130" MaxLength="7" Watermark="#RRGGBB" />
+                          <Border x:Name="OutlinePreview" Height="34" CornerRadius="999" BorderThickness="1"
+                                  Background="#1B211E" Padding="16,0" VerticalAlignment="Center">
+                            <TextBlock Text="+ Cartão" FontSize="11" FontWeight="SemiBold" Foreground="#E8B993"
+                                       VerticalAlignment="Center" />
+                          </Border>
+                        </StackPanel>
+                      </StackPanel>
+                    </StackPanel>
+
+                    <!-- Som dos relógios: prontos, importados (.wav, .mp3, .ogg) ou sem som -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Som dos relógios" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock Text="O som que toca quando um timer, alarme ou pomodoro termina. Ele se repete por até um minuto, até você clicar no relógio ou no aviso. Clique numa opção para escolher e ouvir. A escolha vale só para este perfil; os sons importados aparecem em todos os perfis."
+                                 Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                      <UniformGrid x:Name="ClockSoundOptions" Columns="3" Margin="0,0,-8,-8" />
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="ClockSoundImport" Classes="pill" Content="Importar som…" VerticalAlignment="Center"
+                                ToolTip.Tip=".wav, .mp3 ou .ogg (até 30 segundos são usados)" />
+                        <Button x:Name="ClockSoundStop" Classes="pill" Content="Parar" VerticalAlignment="Center" IsVisible="False" />
+                        <Button x:Name="ClockSoundRemove" Classes="pill" Content="Remover este som" Foreground="#E5736B"
+                                VerticalAlignment="Center" IsVisible="False" />
+                      </StackPanel>
+                      <TextBlock x:Name="ClockSoundStatus" IsVisible="False" FontSize="12" Foreground="#E8B993" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Fundo da tela de login -->
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Fundo da tela de login" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock Text="O que aparece atrás do relógio e do seu perfil na tela de login. A tela de login também usa a fonte e a cor do contorno deste perfil. Vale só para este perfil."
+                                 Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                      <UniformGrid x:Name="LoginBgOptions" Columns="2" Margin="0,0,-8,-8" />
+                    </StackPanel>
+
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- Atalhos de teclado -->
+                <ScrollViewer x:Name="ShortcutsPage" IsVisible="False"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="22,20,26,22" Spacing="14">
+                    <TextBlock Text="Atalhos de teclado" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="Clique na combinação para trocá-la e pressione as novas teclas (Esc cancela). O botão à direita de cada linha liga ou desliga o atalho."
+                               Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ShortcutsMessage" IsVisible="False" FontSize="12" TextWrapping="Wrap"
+                               Foreground="#E5A66B" />
+                    <StackPanel x:Name="ShortcutsList" Spacing="4" />
+                    <Button x:Name="ShortcutsResetAll" Classes="pill" Content="Restaurar todos os padrões"
+                            HorizontalAlignment="Left" Margin="0,6,0,0" />
+                  </StackPanel>
+                </ScrollViewer>
+
+                <!-- Dados: backup e importação -->
+                <ScrollViewer x:Name="DataPage" IsVisible="False"
+                              HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="22,20,26,22" Spacing="28">
+
+                    <StackPanel Spacing="12">
+                      <TextBlock Text="Backup" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock Text="Salva as abas, os cartões, os diários (os com senha continuam criptografados), as configurações e as imagens deste perfil num único arquivo .zip."
+                                 Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                      <Button x:Name="BackupExport" Classes="pill" Content="Exportar backup…" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="12">
+                      <TextBlock Text="Importar" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock Text="Substitui tudo o que está neste perfil pelo conteúdo de um backup (os outros perfis não mudam). Uma cópia dos dados atuais fica na pasta “pre-import” do perfil. A importação termina na próxima vez que você entrar neste perfil."
+                                 Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                      <Button x:Name="BackupImport" Classes="pill" Content="Importar backup…" HorizontalAlignment="Left" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="DataStatus" IsVisible="False" FontSize="12" TextWrapping="Wrap" Foreground="#E8B993" />
+
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Pasta de dados deste perfil" FontSize="16" FontWeight="SemiBold" />
+                      <TextBlock x:Name="DataFolderText" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                  </StackPanel>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Button x:Name="SettingsClose" Grid.Row="2" Classes="pill action" Content="Fechar"
+                  HorizontalAlignment="Right" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===== Avisos (lembretes e mensagens curtas) ===== -->
+    <StackPanel x:Name="ToastHost" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,48,20,0" Spacing="8" Width="340" />
+
+  </Grid>
+</Window>

@@ -1,0 +1,14 @@
+# Arquivos gerados pela compilação (o dotnet cria de novo)
+bin/
+obj/
+
+# Configurações locais de editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Sistema
+.DS_Store
+Thumbs.db
