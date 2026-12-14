@@ -8,9 +8,9 @@ Personal organizer for **Windows, Linux and macOS**, written in **C#** with **Av
 
 > A project made with **Claude** (Anthropic's AI), for personal use and for studying the code.
 
-**Current version:** 0.1 (Beta) (C#), in the [`versoes/CSharp/V0.0/v0.1-beta`](../versoes/CSharp/V0.0/v0.1-beta) folder.
+**Current version:** 0.1 (Beta) (C#), in the file [`versoes/CSharp/V0.0/v0.1-beta.zip`](../versoes/CSharp/V0.0/v0.1-beta.zip) and in the [pre-release](https://github.com/RicardoEmanuelOficial/NanoLeafOfficialByAI/releases).
 
-> Note: for now, the app's interface is only available in Portuguese.
+> The app's interface is available in Portuguese, English and German: choose it in **Settings › General › Language**.
 
 ## What the app does
 **Cards and tabs**: The app spreads its features across "cards" that live in tabs inside a macOS-style dock (it magnifies as you hover over it). Each card can have an image, a color and framing, and opens with a transition that grows out of its own image.
@@ -33,8 +33,10 @@ Personal organizer for **Windows, Linux and macOS**, written in **C#** with **Av
 
 You need the **.NET 11 SDK**. To check whether it's installed, run `dotnet --list-sdks`.
 
+Extract `v0.1-beta.zip`, go into the `v0.1-beta` folder that comes out of it and run:
+
 ```bash
-cd versoes/CSharp/V0.0/v0.1-beta
+cd v0.1-beta
 dotnet run
 ```
 
@@ -55,7 +57,8 @@ Data is stored in the user's data folder (on Windows, `%APPDATA%\NanoLeaf`), sep
 | Alt+← / Alt+→ | Back / forward (like in a browser) |
 | Ctrl+Alt+Shift+Z | Diary |
 
-All of them can be changed or turned off in **Configurações › Atalhos** (Settings › Shortcuts).
+All of them can be changed or turned off in **Settings › Shortcuts**.
+
 
 ## Repository layout
 
@@ -64,8 +67,7 @@ versoes/               versions ("versões")
   CSharp/              C# versions (Avalonia)
     V0.0/
       README.md        list of versions and what changed (in Portuguese)
-      app/
-      v0.1-beta/       current version, with the full source code
+      v0.1-beta.zip    current version, with the full source code; inside the zip:
         Program.cs     app entry point
         UI/            screens (main window, cards, styles)
         Data/          data models and saving

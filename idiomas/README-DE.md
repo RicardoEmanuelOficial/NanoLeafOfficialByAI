@@ -8,9 +8,9 @@ Persönlicher Organizer für **Windows, Linux und macOS**, geschrieben in **C#**
 
 > Ein Projekt, das mit **Claude** (der KI von Anthropic) entstanden ist – für den persönlichen Gebrauch und zum Studieren des Codes.
 
-**Aktuelle Version:** 0.1 (Beta) (C#), im Ordner [`versoes/CSharp/V0.0/v0.1-beta`](../versoes/CSharp/V0.0/v0.1-beta).
+**Aktuelle Version:** 0.1 (Beta) (C#), in der Datei [`versoes/CSharp/V0.0/v0.1-beta.zip`](../versoes/CSharp/V0.0/v0.1-beta.zip) und im [Pre-Release](https://github.com/RicardoEmanuelOficial/NanoLeafOfficialByAI/releases).
 
-> Hinweis: Die Oberfläche der App gibt es derzeit nur auf Portugiesisch.
+> Die Oberfläche der App gibt es auf Portugiesisch, Englisch und Deutsch: Wähle die Sprache unter **Einstellungen › Allgemein › Sprache**.
 
 ## Was die App kann
 **Karten und Tabs**: Die App verteilt ihre Funktionen auf „Karten“, die in Tabs in einem Dock im macOS-Stil liegen (mit Vergrößerung, wenn die Maus darüberfährt). Jede Karte kann ein Bild, eine Farbe und einen Bildausschnitt haben und öffnet sich mit einem Übergang, der aus ihrem eigenen Bild heraus entsteht.
@@ -33,8 +33,10 @@ Persönlicher Organizer für **Windows, Linux und macOS**, geschrieben in **C#**
 
 Du brauchst das **.NET 11 SDK**. Um zu prüfen, ob es installiert ist, führe `dotnet --list-sdks` aus.
 
+Entpacke `v0.1-beta.zip`, wechsle in den Ordner `v0.1-beta`, der dabei entsteht, und führe aus:
+
 ```bash
-cd versoes/CSharp/V0.0/v0.1-beta
+cd v0.1-beta
 dotnet run
 ```
 
@@ -55,7 +57,8 @@ Die Daten liegen im Benutzerdatenordner (unter Windows `%APPDATA%\NanoLeaf`), ge
 | Alt+← / Alt+→ | Zurück / vor (wie im Browser) |
 | Strg+Alt+Umschalt+Z | Tagebuch |
 
-Alle lassen sich unter **Configurações › Atalhos** (Einstellungen › Tastenkürzel) ändern oder ausschalten.
+Alle lassen sich unter **Einstellungen › Tastenkürzel** ändern oder ausschalten.
+
 
 ## Aufbau des Repositorys
 
@@ -64,8 +67,7 @@ versoes/               Versionen („versões“)
   CSharp/              C#-Versionen (Avalonia)
     V0.0/
       README.md        Liste der Versionen und Änderungen (auf Portugiesisch)
-      app/
-      v0.1-beta/       aktuelle Version mit dem vollständigen Quellcode
+      v0.1-beta.zip    aktuelle Version mit dem vollständigen Quellcode; im Zip:
         Program.cs     Startpunkt der App
         UI/            Oberflächen (Hauptfenster, Karten, Stile)
         Data/          Datenmodelle und Speichern
