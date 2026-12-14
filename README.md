@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  Organizador pessoal para Windows, Linux e macOS, feito em C# com o Claude.<br>
-  Personal organizer for Windows, Linux and macOS, built in C# with Claude.<br>
+  Organizador pessoal para Windows, Linux e macOS, feito em C# desenvolvido com o Claude.<br>
+  Personal organizer for Windows, Linux and macOS, built in C# developed with Claude.<br>
   Persönlicher Organizer für Windows, Linux und macOS, in C# mit Claude entwickelt.
 </p>
 
