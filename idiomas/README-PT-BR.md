@@ -8,7 +8,7 @@ Organizador pessoal para **Windows, Linux e macOS**, escrito em **C#** com **Ava
 
 > Projeto feito com o **Claude** (IA da Anthropic). para uso pessoal e estudo do código.
 
-**Versão atual:** 0.1 (Beta) (C#), está na pasta [`versoes/CSharp/V0.0/v0.1-beta`](versoes/CSharp/V0.0/v0.1-beta).
+**Versão atual:** 0.1 (Beta) (C#), está no arquivo [`versoes/CSharp/V0.0/v0.1-beta.zip`](../versoes/CSharp/V0.0/v0.1-beta.zip) e na [pré-release](https://github.com/RicardoEmanuelOficial/NanoLeafOfficialByAI/releases).
 
 ## O que o app faz
 **Cartões e abas**: O app distribui suas funções em "cartões" que ficam em abas dentro de um dock estilo macOS (com zoom ao passar o mouse). Cada cartão pode ter imagem, cor e enquadramento, e abre com uma transição a partir da própria imagem.
@@ -31,8 +31,10 @@ Organizador pessoal para **Windows, Linux e macOS**, escrito em **C#** com **Ava
 
 Você precisa do **SDK do .NET 11**. Para conferir se ele está instalado, rode `dotnet --list-sdks`.
 
+Extraia o `v0.1-beta.zip`, entre na pasta `v0.1-beta` que sai dele e rode:
+
 ```bash
-cd versoes/CSharp/V0.0/v0.1-beta
+cd v0.1-beta
 dotnet run
 ```
 
@@ -62,8 +64,7 @@ versoes/
   CSharp/              versões em C# (Avalonia)
     V0.0/
       README.md        lista das versões e o que mudou
-      app/
-      v0.1-beta/       versão atual, com o código completo
+      v0.1-beta.zip    versão atual, com o código completo; dentro do zip:
         Program.cs     início do app
         UI/            telas (janela principal, cartões, estilos)
         Data/          modelos e gravação dos dados
@@ -74,7 +75,8 @@ versoes/
       app/
 ```
 
-A lista de versões em C# e o que mudou em cada uma estão em [`versoes/CSharp/V0.0/README.md`](versoes/CSharp/V0.0/README.md).
+A lista de versões em C# e o que mudou em cada uma estão em [`versoes/CSharp/V0.0/README.md`](../versoes/CSharp/V0.0/README.md)
+.
 
 ## Licença open sorce
 
